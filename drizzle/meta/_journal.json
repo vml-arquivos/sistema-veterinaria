@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1762863663826,
+      "tag": "0000_clever_proudstar",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1762866323494,
+      "tag": "0001_flaky_shinko_yamashiro",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1763773331235,
+      "tag": "0002_daily_radioactive_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1763773474881,
+      "tag": "0003_aberrant_mephisto",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1763788119459,
+      "tag": "0004_tough_white_queen",
+      "breakpoints": true
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "comment": "Configuração do Google Calendar para Odontozoo",
+  "instructions": "Preencha as credenciais abaixo após criar o projeto no Google Cloud Console",
+  
+  "oauth": {
+    "client_id": "SEU_CLIENT_ID_AQUI.apps.googleusercontent.com",
+    "client_secret": "SEU_CLIENT_SECRET_AQUI",
+    "redirect_uri": "https://odontozoo.com.br/api/google/callback",
+    "scopes": [
+      "https://www.googleapis.com/auth/calendar",
+      "https://www.googleapis.com/auth/calendar.events"
+    ]
+  },
+  
+  "calendar": {
+    "calendar_id": "SEU_EMAIL@gmail.com",
+    "timezone": "America/Sao_Paulo",
+    "default_reminder_minutes": 60
+  },
+  
+  "sync": {
+    "enabled": true,
+    "auto_sync_interval_minutes": 5,
+    "bidirectional": true
+  },
+  
+  "event_defaults": {
+    "location": "Odontozoo - Clínica Veterinária",
+    "description_template": "Agendamento: {servico}\nPet: {pet_nome}\nTutor: {tutor_nome}\nTelefone: {tutor_telefone}",
+    "color_by_service": {
+      "consulta": "1",
+      "vacina": "5",
+      "cirurgia": "11",
+      "emergencia": "11",
+      "banho": "7",
+      "tosa": "7"
+    }
+  },
+  
+  "notifications": {
+    "email_reminders": true,
+    "popup_reminders": true,
+    "reminder_minutes_before": [60, 1440]
+  }
+}

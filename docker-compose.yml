@@ -1,0 +1,168 @@
+version: '3.8'
+
+services:
+  # Aplicação OdontoZoo
+  app:
+    build: .
+    container_name: odontozoo-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_URL=${DATABASE_URL}
+      - JWT_SECRET=${JWT_SECRET}
+      - VITE_APP_ID=${VITE_APP_ID}
+      - VITE_APP_TITLE=${VITE_APP_TITLE}
+      - VITE_APP_LOGO=${VITE_APP_LOGO}
+      - OAUTH_SERVER_URL=${OAUTH_SERVER_URL}
+      - VITE_OAUTH_PORTAL_URL=${VITE_OAUTH_PORTAL_URL}
+      - OWNER_OPEN_ID=${OWNER_OPEN_ID}
+      - OWNER_NAME=${OWNER_NAME}
+      - BUILT_IN_FORGE_API_URL=${BUILT_IN_FORGE_API_URL}
+      - BUILT_IN_FORGE_API_KEY=${BUILT_IN_FORGE_API_KEY}
+      - VITE_FRONTEND_FORGE_API_KEY=${VITE_FRONTEND_FORGE_API_KEY}
+      - VITE_FRONTEND_FORGE_API_URL=${VITE_FRONTEND_FORGE_API_URL}
+      - VITE_ANALYTICS_ENDPOINT=${VITE_ANALYTICS_ENDPOINT}
+      - VITE_ANALYTICS_WEBSITE_ID=${VITE_ANALYTICS_WEBSITE_ID}
+      - GOOGLE_CALENDAR_API_KEY=${GOOGLE_CALENDAR_API_KEY}
+      - N8N_WEBHOOK_URL=${N8N_WEBHOOK_URL}
+      - N8N_WEBHOOK_KEY=${N8N_WEBHOOK_KEY}
+      - WHATSAPP_ACCESS_TOKEN=${WHATSAPP_ACCESS_TOKEN}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - odontozoo-network
+    volumes:
+      - ./uploads:/app/uploads
+
+  # Banco de Dados PostgreSQL (Recomendado para Produção)
+  postgres:
+    image: postgres:15-alpine
+    container_name: odontozoo-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=odontozoo
+      - POSTGRES_PASSWORD=odontozoo_password_123
+      - POSTGRES_DB=odontozoo
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odontozoo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - odontozoo-network
+
+  # Banco de Dados MySQL (Alternativa)
+  mysql:
+    image: mysql:8.0
+    container_name: odontozoo-mysql
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=root_password_123
+      - MYSQL_DATABASE=odontozoo
+      - MYSQL_USER=odontozoo
+      - MYSQL_PASSWORD=odontozoo_password_123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - odontozoo-network
+    profiles:
+      - mysql
+
+  # Redis Cache (Opcional)
+  redis:
+    image: redis:7-alpine
+    container_name: odontozoo-cache
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - odontozoo-network
+    profiles:
+      - cache
+
+  # N8n Automation (Opcional)
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: odontozoo-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=admin
+      - N8N_BASIC_AUTH_PASSWORD=n8n_password_123
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_TUNNEL_URL=http://localhost:5678/
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_HOST=postgres
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_DATABASE=n8n
+      - DB_POSTGRESDB_USER=n8n
+      - DB_POSTGRESDB_PASSWORD=n8n_password_123
+    volumes:
+      - n8n-data:/home/node/.n8n
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - odontozoo-network
+    profiles:
+      - n8n
+
+  # Adminer (Database Management UI)
+  adminer:
+    image: adminer:latest
+    container_name: odontozoo-adminer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    networks:
+      - odontozoo-network
+    profiles:
+      - admin
+
+  # Nginx Reverse Proxy (Opcional)
+  nginx:
+    image: nginx:alpine
+    container_name: odontozoo-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - app
+    networks:
+      - odontozoo-network
+    profiles:
+      - nginx
+
+networks:
+  odontozoo-network:
+    driver: bridge
+
+volumes:
+  postgres-data:
+    driver: local
+  mysql-data:
+    driver: local
+  redis-data:
+    driver: local
+  n8n-data:
+    driver: local
